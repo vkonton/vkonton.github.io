@@ -17,6 +17,7 @@ Permanent saves use a private GitHub App and a small Cloudflare Worker. The webs
 - `editor.mjs`, `auth.mjs`: draft recovery, preview, login and direct saving.
 - `auth-config.mjs`: public authentication-service URL; no secrets.
 - `audio/pano-se-psili-rachoula.m4a`: the user's original 48-second AAC recording. Transposing the displayed chords does not change its pitch.
+- `audio/mantili-kalamatiano.wav`: the user's 2:11 Studio mix, exported at 110 BPM as stereo 48 kHz, 24-bit lossless WAV with the current track mutes, volumes, and automation. The website plays the exported file without tempo or gain changes.
 - `../_chords-auth/`: service code and deployment instructions (excluded from the Pages site by Jekyll's underscore convention).
 
 For **Πάνω σε ψηλή ραχούλα**, the chord progression was corrected by the user: hold Dm through the first two lines, then Dm–E–Dm on each of the next two lines. The same pattern is applied to the following verses. Chord-to-syllable placement is an editorial alignment, not a timed transcription. These provenance notes are kept here rather than on the performance page:

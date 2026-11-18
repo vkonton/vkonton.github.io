@@ -691,7 +691,8 @@ export const songs = [
       }
     ],
     "chordEvidence": "Εντοπίστηκαν εκδοτική παρτιτούρα Νάκα, παρτιτούρα Greeklyrics.de και αναφορά στη μελέτη Ζώτου. Οι διαφορετικές εναρμονίσεις δεν ταυτίστηκαν με την ηχογράφηση της λίστας. Στο Kithara ελέγχθηκε η καταχώριση αναζήτησης· η πλήρης παρτιτούρα δεν διαβάστηκε λόγω CAPTCHA.",
-    "chart": "./charts/song-28.txt"
+    "chart": "./charts/song-28.txt",
+    "audio": "./audio/mantili-kalamatiano.wav"
   },
   {
     "id": "song-29",
