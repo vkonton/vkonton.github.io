@@ -14,7 +14,8 @@ test('sessions are encrypted and reject tampering, wrong type, and expiry',async
   assert.equal((await unseal(value,env.SESSION_SECRET,'session')).login,'vkonton');
   await assert.rejects(unseal(value,env.SESSION_SECRET,'oauth'));
   await assert.rejects(unseal(value,env.SESSION_SECRET,'session',Date.now()+120000));
-  await assert.rejects(unseal('x'+value.slice(1),env.SESSION_SECRET,'session'));
+  const tampered=(value[0]==='x'?'y':'x')+value.slice(1);
+  await assert.rejects(unseal(tampered,env.SESSION_SECRET,'session'));
 });
 test('unauthorized, cross-origin, and unconfigured requests never call GitHub',async()=>{
   const handler=createHandler(()=>{throw new Error('Unexpected network request');});

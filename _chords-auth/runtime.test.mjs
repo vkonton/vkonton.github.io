@@ -7,11 +7,12 @@ const require=createRequire(process.env.CHORDS_TEST_DEPS?resolve(process.env.CHO
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
 const {build}=require('esbuild');
 
-test('Cloudflare runtime completes OAuth and sends an authenticated chart commit',async()=>{
+for(const song of ['pano-se-psili-rachoula','rembetika-30']){
+test('Cloudflare runtime completes OAuth and sends an authenticated chart commit for '+song,async()=>{
   const built=await build({stdin:{resolveDir:dirname(fileURLToPath(import.meta.url)),contents:`
     import {createHandler} from './worker.mjs';
     let chart='[Dm]Πάνω\\n',writes=[];
-    const path='chords/charts/pano-se-psili-rachoula.txt';
+    const path='chords/charts/${song}.txt';
     const handler=createHandler(async(url,options)=>{
       // Validate every outbound request with Cloudflare's actual Request implementation.
       new Request(url,options);
@@ -19,6 +20,7 @@ test('Cloudflare runtime completes OAuth and sends an authenticated chart commit
       if(url.endsWith('/user'))return Response.json({login:'vkonton'});
       if(url.endsWith('/repos/vkonton/vkonton.github.io'))return Response.json({permissions:{push:true}});
       if(options.method==='PUT'){
+        if(!url.endsWith('/contents/'+path))throw new Error('Unexpected chart path');
         const body=JSON.parse(options.body);writes.push(body);
         chart=new TextDecoder().decode(Uint8Array.from(atob(body.content),c=>c.charCodeAt(0)));
         return Response.json({content:{path,sha:'b'.repeat(40)},commit:{sha:'c'.repeat(40)}});
@@ -39,10 +41,11 @@ test('Cloudflare runtime completes OAuth and sends an authenticated chart commit
     const headers={Origin:'https://vkonton.github.io',Authorization:'Bearer '+fragment.get('session'),'Content-Type':'application/json'};
     const session=await mf.dispatchFetch('https://auth.example/session',{headers});
     assert.equal((await session.json()).login,'vkonton');
-    const response=await mf.dispatchFetch('https://auth.example/chart',{method:'PUT',headers,body:JSON.stringify({song:'pano-se-psili-rachoula',base:'[Dm]Πάνω\n',text:'[Em]Πάνω\n'})});
+    const response=await mf.dispatchFetch('https://auth.example/chart',{method:'PUT',headers,body:JSON.stringify({song,base:'[Dm]Πάνω\n',text:'[Em]Πάνω\n'})});
     assert.equal(response.status,200);assert.equal((await response.json()).text,'[Em]Πάνω\n');
     const writes=await (await mf.dispatchFetch('https://auth.example/test-writes')).json();
     assert.equal(writes.length,1);assert.equal(writes[0].branch,'master');assert.equal(writes[0].sha,'a'.repeat(40));
     assert.equal(Buffer.from(writes[0].content,'base64').toString(),'[Em]Πάνω\n');
   }finally{await mf.dispose();}
 });
+}

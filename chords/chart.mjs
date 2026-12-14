@@ -1,4 +1,4 @@
-import {SONG_IDS} from './song-ids.mjs';
+import {SONG_IDS} from './song-ids.mjs?v=2';
 import {normalizeKey} from './music.mjs';
 const REPO='vkonton/vkonton.github.io';
 const BRANCH='master';

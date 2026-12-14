@@ -86,3 +86,37 @@ noscript { display:block; margin-bottom:24px; }
 @media(pointer:coarse) { button,select,.resources a,.resources .copy-button,.song-navigation a { min-height:44px; } .key-stepper .step { width:36px; min-height:36px; height:36px; } .key-stepper select { min-height:36px; height:36px; } }
 @media(prefers-reduced-motion:reduce) { button,a,select { transition:none; } }
 @media print { .collection,.song-navigation,.research,.song-status { display:none; } }
+
+.collections { display:flex; gap:24px; align-items:stretch; margin-bottom:12px; border-bottom:1px solid var(--border); }
+.collections a { display:inline-flex; align-items:center; gap:8px; padding:10px 0 14px; margin-bottom:-1px; border-bottom:2px solid transparent; font-size:.95rem; color:var(--muted); }
+.collections a:hover { color:var(--foreground); }
+.collections [aria-current] { border-color:currentColor; color:var(--foreground); font-weight:700; }
+.tab-count { font-size:.8rem; font-variant-numeric:tabular-nums; color:var(--muted); }
+.credit { margin:8px 0 0; color:var(--muted); font-size:.9rem; }
+.score h2 { font-size:.9rem; font-weight:500; color:var(--muted); margin:0 0 8px; }
+.plain-line .chord { display:none; }
+.progression { gap:4px 1em; margin-bottom:6px; align-items:baseline; }
+.progression .chord { font-size:.92em; padding:0; }
+.lyrics-tools { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:-12px 0 24px; font-size:.875rem; }
+.lyrics-tools a { display:flex; align-items:center; min-height:36px; color:var(--muted); }
+.lyrics-tools a:hover { color:var(--foreground); text-decoration:underline; }
+.lyrics-tools button[aria-expanded=true] { background:#f5f5f5; border-color:#aaa; }
+.lyrics-tools { scroll-margin-top:12px; }
+.reading .verse { margin-bottom:20px; }
+.reading .verse:last-child { margin-bottom:0; }
+#lyrics-frame { display:block; border:1px solid var(--border); border-radius:8px; width:100%; height:65vh; margin-top:24px; }
+@media(min-width:920px) {
+  .shell.reading { max-width:1200px; }
+  .reading .sheet { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); gap:28px; }
+  .reading #lyrics-frame { margin:0; }
+}
+@media(max-width:420px) {
+  .collections { gap:18px; }
+  .collections a { font-size:.875rem; gap:6px; }
+  .progression { column-gap:.8em; }
+  .lyrics-tools { gap:6px 12px; font-size:.81rem; }
+}
+@media print {
+  .collections,.lyrics-tools,#lyrics-frame { display:none; }
+  .reading .sheet { display:block; }
+}

@@ -1,11 +1,13 @@
 import {KEYS,mod12,normalizeKey,parseLine,pitch,songUrl,transposeChord} from './music.mjs?v=8';
-import {songs,song as defaultSong,getSong,statusLabels} from './songs.mjs?v=9';
-import {parseChart,normalizeChart,chartParts} from './chart.mjs?v=8';
-import {setupEditor} from './editor.mjs?v=8';
+import {collections,collectionFor,defaultSong,getSong,statusLabels} from './collections.mjs?v=1';
+import {parseChart,normalizeChart,chartParts} from './chart.mjs?v=9';
+import {setupEditor} from './editor.mjs?v=9';
 
 // Auth restores the pre-login URL before this module selects the song.
 const params=new URL(location.href).searchParams;
 const song=getSong(params.get('song'))??defaultSong;
+const collection=collectionFor(song),songs=collections[collection];
+const isRembetika=collection==='rembetika';
 const STORAGE='chords:key:'+song.id;
 const byId=id=>document.getElementById(id);
 const selector=byId('song-key');
@@ -25,16 +27,32 @@ function span(className,text){
 function renderScore(){
   const fragment=document.createDocumentFragment();
   const shift=sourceKey&&currentKey?pitch(currentKey)-pitch(sourceKey):0;
+  const transpose=chord=>isRembetika&&shift===0?chord:transposeChord(chord,shift,currentKey);
   displayedVerses.forEach(verse=>{
     const section=document.createElement('section');section.className='verse';
     for(const line of verse){
+      if(line.startsWith('## ')){
+        const heading=document.createElement('h2');
+        heading.textContent=line.slice(3);
+        section.append(heading);
+        continue;
+      }
       const paragraph=document.createElement('p');paragraph.className='song-line';
+      if(/^\s*(\[[^\]]+\]\s*)+$/.test(line)){
+        paragraph.classList.add('progression');
+        for(const [,chord] of line.matchAll(/\[([^\]]+)\]/g)){
+          paragraph.append(span('chord',transpose(chord)));
+        }
+        section.append(paragraph);
+        continue;
+      }
+      if(isRembetika&&!line.includes('['))paragraph.classList.add('plain-line');
       // Keep syllables of a word together when the line wraps on a phone.
       for(const word of line.split(/(\s+)/).filter(Boolean)){
         const group=span('word');
         for(const segment of parseLine(word)){
           const phrase=span('phrase');
-          phrase.append(span('chord',segment.chord?transposeChord(segment.chord,shift,currentKey):'\u00a0'),span('lyric',segment.text));
+          phrase.append(span('chord',segment.chord?transpose(segment.chord):'\u00a0'),span('lyric',segment.text));
           group.append(phrase);
         }
         paragraph.append(group);
@@ -87,18 +105,39 @@ function renderCollection(){
   const query=fold(byId('song-search').value.trim()),filter=byId('song-filter').value;
   const filtered=songs.filter(entry=>{
     const status=entry.id===song.id?(displayedVerses.length?'lyrics':entry.status):entry.status;
-    return (!query||fold(entry.title+' '+entry.youtubeLabel+' '+entry.section).includes(query))&&
+    const searchable=[entry.title,entry.aliases,entry.youtubeLabel,entry.composer,entry.rhythm,entry.section].join(' ');
+    return (!query||fold(searchable).includes(query))&&
       (filter==='all'||filter==='lyrics'&&['lyrics','draft'].includes(status)||filter==='needed'&&['pending','linked'].includes(status)||filter==='instrumental'&&status==='instrumental');
   });
   byId('song-list').replaceChildren(...filtered.map(entry=>{
     const link=document.createElement('a');link.href=songUrl(location.href,null,entry.id);
     const title=span('catalog-title',String(entry.number).padStart(2,'0')+'. '+entry.title);title.lang='el';
     link.append(title);
-    if(entry.status!=='draft')link.append(span('catalog-status',statusLabels[entry.status]));
+    if(isRembetika)link.append(span('catalog-status',entry.composer));
+    else if(entry.status!=='draft')link.append(span('catalog-status',statusLabels[entry.status]));
     if(entry.id===song.id)link.setAttribute('aria-current','page');
     return link;
   }));
   byId('collection-count').textContent=filtered.length+' of '+songs.length+' songs';
+}
+for(const [name,entries] of Object.entries(collections)){
+  const tab=byId(name);
+  tab.append(span('tab-count',entries.length));
+  if(name===collection){
+    tab.setAttribute('aria-current','page');
+    tab.href=location.href;
+    tab.addEventListener('click',event=>{
+      event.preventDefault();
+      byId('collection').open=!byId('collection').open;
+    });
+  }
+}
+byId('collection-title').textContent='Songbook · '+songs.length+' songs';
+byId('song-filter').closest('label').hidden=isRembetika;
+byId('traditional-report').hidden=isRembetika;
+if(isRembetika){
+  byId('song-search').placeholder='Title, performer, composer or rhythm';
+  byId('editor-hint').textContent='Put chords in brackets, e.g. [Dm]. Start section headings with ## and a space. Preview follows the selected key.';
 }
 byId('song-search').addEventListener('input',renderCollection);
 byId('song-filter').addEventListener('change',renderCollection);
@@ -109,6 +148,12 @@ for(const [id,entry] of [['previous-song',songs[index-1]],['next-song',songs[ind
 }
 byId('song-number').textContent=String(song.number).padStart(2,'0')+' / '+songs.length;
 byId('song-title').textContent=song.title;document.title=song.title+' · Chords';
+if(isRembetika){
+  const credit=document.createElement('p');
+  credit.lang='el';credit.className='credit';
+  credit.textContent=[song.composer,song.rhythm].filter(Boolean).join(' · ');
+  byId('song-title').after(credit);
+}
 setSongStatus(song.status==='draft'?'':statusLabels[song.status]);
 byId('arrangement-note').textContent=song.arrangementNote||'';
 byId('arrangement-note').hidden=!song.arrangementNote;
@@ -120,6 +165,27 @@ byId('song-sources').replaceChildren(...song.sources.map(source=>{
   const item=document.createElement('li'),link=document.createElement('a');
   link.href=source.url;link.textContent=source.label;link.target='_blank';link.rel='noopener noreferrer';item.append(link);return item;
 }));
+if(song.lyrics){
+  const source=new URL(song.lyrics).hostname.replace(/^www\./,'');
+  byId('lyrics-tools').hidden=false;
+  byId('lyrics-link').href=song.lyrics;
+  byId('lyrics-link').textContent=source+' ↗';
+  byId('lyrics-link').setAttribute('aria-label','Open lyrics on '+source);
+  byId('kithara').href=song.kithara;
+  const toggle=byId('show-lyrics'),frame=byId('lyrics-frame');
+  frame.title=song.title+' · '+source;
+  toggle.addEventListener('click',()=>{
+    const open=frame.hidden;
+    if(open&&!frame.hasAttribute('src'))frame.src=song.lyrics;
+    frame.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent=open?'Hide lyrics':'Show lyrics';
+    document.querySelector('.shell').classList.toggle('reading',open);
+    if(open&&matchMedia('(max-width:919px)').matches){
+      byId('lyrics-tools').scrollIntoView({block:'start'});
+    }
+  });
+}
 if(song.audio){
   byId('song-audio').src=song.audio;byId('song-audio').hidden=false;
   byId('song-audio').setAttribute('aria-label','Recording · '+song.title);byId('audio-download').href=song.audio;

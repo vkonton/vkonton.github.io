@@ -8,8 +8,8 @@ The September 2026 research supplies 31 traditional lyric texts (including one s
 
 Permanent saves use a private GitHub App and a small Cloudflare Worker. The website stays on GitHub Pages. Only the owner, `vkonton`, can save. The GitHub App must be installed on `vkonton/vkonton.github.io` with Contents write permission. There is no manual GitHub editor or clipboard save step.
 
-- `charts/*.txt`: one editable chart for each of the 52 songs. Chords use inline notation such as `[Dm]πάνω`; blank lines separate verses. New songs start with `{key: unknown}` until a source key is selected. Rachoula keeps its existing D reference key and user edits.
-- `songs.mjs`: ordered collection, recording links, research status, version notes and source links.
+- `charts/*.txt` holds 52 traditional songs and 30 rebetika. Put chords in brackets, as in `[Dm]πάνω`. Use a blank line between verses, `## Κουπλέ` for a heading and `[Dm] [Gm] [Dm]` for a line of chords. Use `{key: unknown}` until a source key is selected.
+- `collections.mjs` combines `songs.mjs` (Παραδοσιακά) and `rembetika.mjs` (Ρεμπέτικα). A song ID selects the collection and stays fixed when a song moves in the list.
 - `song-ids.mjs`: explicit list of song IDs accepted by the editor and save service.
 - `research/`: song-by-song evidence, unresolved variants and unverified Kithara candidates.
 - `music.mjs`, `songbook.mjs`: transposition and rendering.
@@ -27,9 +27,15 @@ For **Πάνω σε ψηλή ραχούλα**, the chord progression was correct
 
 Song links use `?song=song-02` through the catalogue, with Rachoula keeping `?song=pano-se-psili-rachoula`; add `&key=E` for a chart with a known source key. Lyrics-only links omit the key. Encode a sharp as `%23` in URLs. Key changes are local to the browser, and do not change the audio recording or Google Sheet. The Google Sheet is a set list linking to the songbook; it is not a live source of chart data.
 
+## Ρεμπέτικα
+
+[Open the first chart](https://vkonton.github.io/chords/?song=rembetika-01). The editable files contain short vocal cues and simplified chord progressions. **Show lyrics** opens the credited external site in a sandboxed frame on demand. The source link opens the original separately. The key controls affect the local chart only.
+
+Each entry links to Kithara.to. The first six Kithara charts were accessible for comparison. The other charts use the additional sources in **Sources & version notes**. The version of Το βουνό needs confirmation. Ατσιγγάνα and Εφουμέρναμ’ ένα βράδυ have provisional, automatically estimated changes.
+
 ## Editing and saving
 
-1. Choose a song from **Songbook · 52 songs**, then click **Edit**. Add or revise lyrics and put chords in brackets. Select the **Source key** when known; unknown keys do not enable transposition.
+1. Select **Παραδοσιακά** or **Ρεμπέτικα**, open **Songbook** and pick a title. Click **Edit** to revise the lyrics and chords. Select the **Source key** to enable transposition.
 2. Click **Preview** to check the chart in the selected display key.
 3. Click **Sign in with GitHub** once per session. Your draft and selected key survive the redirect.
 4. Click **Save**. The service checks the latest file and commits your exact edited text to `master`. GitHub Pages publishes it shortly afterward. No second commit screen is needed.

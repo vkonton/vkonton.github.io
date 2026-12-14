@@ -8,13 +8,17 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Chords · Songbook</title>
   <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="./songbook.css?v=10">
-  <script type="module" src="./songbook.mjs?v=11"></script>
+  <link rel="stylesheet" href="./songbook.css?v=11">
+  <script type="module" src="./songbook.mjs?v=12"></script>
 </head>
 <body>
 <main class="shell">
+  <nav class="collections" aria-label="Songbooks" lang="el">
+    <a id="paradosiaka" href="?song=pano-se-psili-rachoula">Παραδοσιακά</a>
+    <a id="rembetika" href="?song=rembetika-01">Ρεμπέτικα</a>
+  </nav>
   <details class="collection" id="collection">
-    <summary>Songbook · 52 songs</summary>
+    <summary id="collection-title">Songbook</summary>
     <div class="collection-controls">
       <label for="song-search">Find a song<input type="search" id="song-search" placeholder="Title or performer" autocomplete="off"></label>
       <label for="song-filter">Show<select id="song-filter"><option value="all">All songs</option><option value="lyrics">With lyrics</option><option value="needed">Lyrics needed</option><option value="instrumental">Instrumental</option></select></label>
@@ -60,11 +64,19 @@
     <button type="button" class="reload-chart" id="reload-chart">Load latest version</button>
   </section>
   <noscript>Enable JavaScript to view and transpose the chords.</noscript>
-  <article lang="el" class="score" id="score" aria-label="Lyrics with chords"></article>
+  <div class="lyrics-tools" id="lyrics-tools" hidden>
+    <button type="button" id="show-lyrics" aria-expanded="false" aria-controls="lyrics-frame">Show lyrics</button>
+    <a id="lyrics-link" target="_blank" rel="noopener noreferrer"></a>
+    <a id="kithara" target="_blank" rel="noopener noreferrer">Kithara.to ↗</a>
+  </div>
+  <div class="sheet">
+    <article lang="el" class="score" id="score" aria-label="Lyrics with chords"></article>
+    <iframe id="lyrics-frame" title="Full lyrics at source" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+  </div>
   <div class="resources"><a id="youtube" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button type="button" class="copy-button" id="copy-link" disabled>Copy link</button></div>
   <p role="status" class="copy-status" id="copy-status"></p>
   <label class="manual-link" id="manual-link" hidden>Link with selected key<input id="share-url" readonly></label>
-  <details class="research"><summary>Sources & version notes</summary><p id="version-note"></p><p id="chord-evidence"></p><ul id="song-sources"></ul><p><a href="./research/CHORD-AND-LYRIC-RESEARCH.md" target="_blank" rel="noopener noreferrer">Full research report ↗</a></p></details>
+  <details class="research"><summary>Sources & version notes</summary><p id="version-note"></p><p id="chord-evidence"></p><ul id="song-sources"></ul><p id="traditional-report"><a href="./research/CHORD-AND-LYRIC-RESEARCH.md" target="_blank" rel="noopener noreferrer">Full research report ↗</a></p></details>
 </main>
 </body>
 </html>

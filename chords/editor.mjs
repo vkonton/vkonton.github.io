@@ -1,4 +1,4 @@
-import {parseChart,normalizeChart,readGithubChart,chartParts,withChartKey} from './chart.mjs?v=8';
+import {parseChart,normalizeChart,readGithubChart,chartParts,withChartKey} from './chart.mjs?v=9';
 import {currentUser,initialAuthError,isConfigured,didReturnFromLogin,signIn,signOut,request} from './auth.mjs?v=8';
 
 export function setupEditor({song,getPublished,setPublished,preview,restore}){

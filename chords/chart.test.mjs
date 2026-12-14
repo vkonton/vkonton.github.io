@@ -2,8 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeChart,parseChart,repositoryPath,readGithubChart,checkSave,chartParts,withChartKey} from './chart.mjs';
 import {songs} from './songs.mjs';
+import {collections,collectionFor,getSong,defaultSong} from './collections.mjs';
+import {SONG_IDS} from './song-ids.mjs';
 import {readFile} from 'node:fs/promises';
-import {parseLine,transposeChord} from './music.mjs';
+import {KEYS,parseLine,pitch,songUrl,transposeChord} from './music.mjs';
 
 const id='pano-se-psili-rachoula';
 const original='[Dm]Πάνω σε ψηλή ραχούλα\n\n[Dm]κάθεται [E]μια βλαχο[Dm]πούλα.\n';
@@ -23,11 +25,25 @@ test('edited chords transpose without changing their lyrics or qualities',()=>{
   assert.equal(transposeChord(segments[0].chord,2,'E'),'Bm');
   assert.equal(segments.map(s=>s.text).join(''),'Πάνω σε ψηλή ραχούλα');
 });
-test('chart paths are restricted to the 52 catalogued songs',()=>{
+test('only the two published collections can be edited and old song links still resolve',()=>{
   assert.equal(repositoryPath(id),'chords/charts/pano-se-psili-rachoula.txt');
+  assert.equal(getSong(id),defaultSong);
   assert.equal(songs.length,52);
-  for(const song of songs)assert.equal(repositoryPath(song.id),`chords/charts/${song.id}.txt`);
-  for(const invalid of ['../../other-repository','song-00','song-53','song-21','song-01.txt','song-01/../README'])assert.throws(()=>repositoryPath(invalid));
+  assert.equal(collections.rembetika.length,30);
+  const all=Object.values(collections).flat();
+  assert.equal(new Set(all.map(song=>song.id)).size,82);
+  assert.deepEqual([...SONG_IDS].sort(),all.map(song=>song.id).sort());
+  for(const [name,entries] of Object.entries(collections)){
+    entries.forEach((song,index)=>{
+      assert.equal(collectionFor(getSong(song.id)),name);
+      assert.equal(song.number,index+1);
+      assert.equal(repositoryPath(song.id),'chords/'+song.chart.slice(2));
+    });
+  }
+  for(const invalid of ['../../other-repository','song-00','song-53','song-21','song-01.txt','song-01/../README','rembetika-00','rembetika-31','rembetika-1','rembetika-01.txt']){
+    assert.throws(()=>repositoryPath(invalid));
+    assert.equal(getSong(invalid),undefined);
+  }
 });
 test('source key metadata keeps unknown lyrics untransposed and separates metadata from verses',()=>{
   assert.deepEqual(chartParts(original,'D'),{body:original.trim(),baseKey:'D'});
@@ -41,26 +57,53 @@ test('source key metadata keeps unknown lyrics untransposed and separates metada
   assert.deepEqual(parseChart('{key: unknown}\n',{allowEmpty:true}),[]);
   assert.throws(()=>parseChart('{key: unknown}\n'));
 });
-test('all catalogued chart files exist, parse, and match the research coverage',async()=>{
-  let lyrics=0,empty=0,scored=0;
+test('traditional charts remain readable as the owner adds lyrics and chords',async()=>{
+  let lyrics=0,scored=0;
   for(const song of songs){
     const text=await readFile(new URL(song.chart,import.meta.url),'utf8');
     const verses=parseChart(text,{allowEmpty:true});
-    if(song.id===id)continue;
+    if(['draft','lyrics'].includes(song.status))assert.ok(verses.length,song.id);
+    if(verses.length)lyrics++;
+    if(text.includes('['))scored++;
     if(song.number===2){
       assert.equal(chartParts(text).baseKey,'E');
       const chords=verses.flat().flatMap(line=>parseLine(line).filter(s=>s.chord).map(s=>s.chord));
       assert.deepEqual([...new Set(chords)].sort(),['Am','Em','G']);
       assert.equal(song.status,'draft');
       assert.ok(song.arrangementNote,'Source arrangement must be identified above the chart');
-      scored++;
-    }else{
+    }else if(!verses.length){
       assert.equal(chartParts(text).baseKey,null);
-      assert.ok(!text.includes('['),'No inferred chord symbols in lyrics-only entries');
     }
-    if(verses.length)lyrics++;else empty++;
   }
-  assert.equal(lyrics,31);assert.equal(empty,20);assert.equal(scored,1);
+  assert.ok(lyrics>=36);assert.ok(scored>=10);
+});
+test('each rembetika entry has a recording, lyrics, a Kithara chart and transposable chords',async()=>{
+  const list=collections.rembetika;
+  assert.equal(list[0].title,'Δεν θα ξαναγαπήσω');
+  assert.equal(list.at(-1).title,'Προύσα');
+  assert.equal(new Set(list.map(s=>s.kithara)).size,30);
+  for(const entry of list){
+    const text=await readFile(new URL(entry.chart,import.meta.url),'utf8');
+    const {baseKey}=chartParts(text,entry.baseKey);
+    const lines=parseChart(text).flat();
+    assert.ok(KEYS.includes(baseKey),entry.id);
+    assert.ok(lines.some(line=>/[Α-ω]/.test(line)&&!line.startsWith('## ')),entry.id);
+    assert.equal(new URL(entry.kithara).hostname,'kithara.to');
+    assert.equal(new URL(entry.youtube).hostname,'www.youtube.com');
+    assert.ok(entry.sources.some(s=>s.url===entry.lyrics));
+    for(const source of entry.sources)assert.equal(new URL(source.url).protocol,'https:');
+    const chords=lines.flatMap(line=>Array.from(line.matchAll(/\[([^\]]+)\]/g),m=>m[1]));
+    assert.ok(chords.length>0,entry.id);
+    for(const key of KEYS){
+      for(const chord of chords){
+        const shifted=transposeChord(chord,pitch(key)-pitch(baseKey),key);
+        assert.doesNotThrow(()=>parseChart('['+shifted+']'));
+      }
+      const link=new URL(songUrl('https://vkonton.github.io/chords/',key,entry.id));
+      assert.equal(getSong(link.searchParams.get('song')),entry);
+      assert.equal(link.searchParams.get('key'),key);
+    }
+  }
 });
 test('save detects remote conflicts but recognises a completed commit',()=>{
   assert.deepEqual(checkSave(changed,original,{text:original}),{text:changed,alreadySaved:false});
