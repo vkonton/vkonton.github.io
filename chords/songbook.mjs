@@ -1,7 +1,7 @@
 import {KEYS,mod12,normalizeKey,parseLine,pitch,songUrl,transposeChord} from './music.mjs?v=8';
 import {collections,collectionFor,defaultSong,getSong,statusLabels,keyLabel,openingKey} from './collections.mjs?v=2';
 import {parseChart,normalizeChart,chartParts} from './chart.mjs?v=9';
-import {setupEditor} from './editor.mjs?v=9';
+import {setupEditor} from './editor.mjs?v=10';
 
 // Auth restores the pre-login URL before this module selects the song.
 const params=new URL(location.href).searchParams;
@@ -84,7 +84,7 @@ function displayChart(text,verses=parseChart(text,{allowEmpty:true})){
   sourceKey=chartParts(text,song.baseKey).baseKey;
   displayedVerses=verses;hasChords=verses.some(verse=>verse.some(line=>/\[[^\]]+\]/.test(line)));
   if(!sourceKey)currentKey=null;
-  else if(!currentKey||previous!==sourceKey)currentKey=sourceKey;
+  else if(!currentKey||previous!==sourceKey)currentKey=isRembetika?(currentKey||song.baseKey):sourceKey;
   updateKeyControls();renderScore();
   history.replaceState(null,'',shareUrl());
   setSongStatus(hasChords?(sourceKey?'':'Chords added · source key unknown'):verses.length?'Lyrics · chords needed':statusLabels[song.status]);
@@ -145,7 +145,7 @@ byId('traditional-report').hidden=isRembetika;
 if(isRembetika){
   document.querySelector('.shell').classList.add('rembetika');
   byId('song-search').placeholder='Title, performer, composer or rhythm';
-  byId('editor-hint').textContent='Put chords in brackets, e.g. [Dm]. Start section headings with ## and a space. Preview follows the selected key.';
+  byId('editor-hint').textContent='Place [Dm] before a syllable, or paste a sheet with chords over the words and click Align chords. Choose the sheet’s source key. Use on this device keeps the chart in this browser. Save to GitHub makes it public.';
 }
 byId('song-search').addEventListener('input',renderCollection);
 byId('song-filter').addEventListener('change',renderCollection);
@@ -183,12 +183,12 @@ if(song.lyrics){
   byId('kithara').hidden=false;
   const toggle=byId('show-lyrics'),frame=byId('lyrics-frame');
   frame.title=song.title+' · '+source;
-  frame.src=song.lyrics;
   toggle.addEventListener('click',()=>{
     const open=frame.hidden;
+    if(open&&!frame.hasAttribute('src'))frame.src=song.lyrics;
     frame.hidden=!open;
     toggle.setAttribute('aria-expanded',String(open));
-    toggle.textContent=open?'Hide lyrics':'Show lyrics';
+    toggle.textContent=open?'Hide lyrics':'Full lyrics';
   });
 }
 if(song.audio){

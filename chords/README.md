@@ -29,7 +29,9 @@ Song links use `?song=song-02` through the catalogue, with Rachoula keeping `?so
 
 ## Ρεμπέτικα
 
-[Open the first chart](https://vkonton.github.io/chords/?song=rembetika-01). The editable files contain short vocal cues and simplified chord progressions. Full lyrics open alongside each chart in a sandboxed frame from Rebet.gr or Greekstixoi.gr. The source link opens the original separately.
+[Open the first chart](https://vkonton.github.io/chords/?song=rembetika-01). The opening line uses the same chord-over-syllable layout as Παραδοσιακά. The section progressions below it are simplified guides. **Full lyrics** loads the credited source below the chart in a sandboxed frame. The text in that frame stays on the source site.
+
+In **Edit**, you can replace the guide with your own complete sheet. Select its source key. If the chords are on separate lines above the words, **Align chords** converts their column positions to bracket notation. Check the preview, especially where a chord falls inside a word. **Use on this device** keeps a reading copy in this browser without publishing it. **View public chart** returns to the site version. Shared links always use the public text. Use **Save** for material you have permission to publish.
 
 Opening a song from the list or with **Next** and **Previous** selects its set key, even after a previous transposition. An explicit `&key=` in a shared link still takes priority. The reset button restores the set key. Τι σου ’κανα και πίνεις opens in B minor and also has shortcuts for A minor and D minor. The traditional collection keeps its previous per-song preferences.
 
@@ -47,4 +49,4 @@ Drafts stay in local browser storage, including drafts from the old `/dimotika/`
 The browser holds only an encrypted session credential in tab storage, for at most eight hours. GitHub tokens and the app secret are not exposed to browser JavaScript. **Sign out** revokes the GitHub token. The app uses no third-party scripts or analytics.
 
 Preview: `python3 -m http.server 8000`, then `http://localhost:8000/chords/`.
-Tests: `node --test chords/music.test.mjs chords/chart.test.mjs _chords-auth/worker.test.mjs`. The auth service also has a Cloudflare runtime test described in its README.
+Run `node --test chords/*.test.mjs _chords-auth/worker.test.mjs`. The auth service also has a Cloudflare runtime test described in its README.

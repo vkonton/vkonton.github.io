@@ -95,7 +95,7 @@ test('ordinary rebetika links restore set keys, shared keys and traditional pref
 test('the three listed minor keys preserve the verse progression',async()=>{
   const song=getSong('rembetika-08');
   const text=await readFile(new URL(song.chart,import.meta.url),'utf8');
-  const chords=parseChart(text).flat().flatMap(line=>Array.from(line.matchAll(/\[([^\]]+)\]/g),m=>m[1]));
+  const chords=parseChart(text).flat().filter(line=>/^(\[[^\]]+\]\s*)+$/.test(line)).flatMap(line=>Array.from(line.matchAll(/\[([^\]]+)\]/g),m=>m[1]));
   const {baseKey}=chartParts(text);
   const keys=[song.baseKey,...song.alternativeKeys];
   assert.deepEqual(keys,['B','A','D']);
@@ -113,6 +113,7 @@ test('each rembetika entry has a recording, lyrics, a Kithara chart and transpos
     const lines=parseChart(text).flat();
     assert.ok(KEYS.includes(baseKey),entry.id);
     assert.ok(lines.some(line=>/[Α-ω]/.test(line)&&!line.startsWith('## ')),entry.id);
+    assert.ok(lines.some(line=>parseLine(line).some(({chord,text})=>chord&&/[Α-ω]/.test(text))),entry.id+' needs a chord on a sung syllable');
     assert.equal(new URL(entry.kithara).hostname,'kithara.to');
     assert.equal(new URL(entry.youtube).hostname,'www.youtube.com');
     assert.ok(entry.sources.some(s=>s.url===entry.lyrics));

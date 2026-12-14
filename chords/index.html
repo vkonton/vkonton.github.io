@@ -8,8 +8,8 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Chords · Songbook</title>
   <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="./songbook.css?v=12">
-  <script type="module" src="./songbook.mjs?v=13"></script>
+  <link rel="stylesheet" href="./songbook.css?v=13">
+  <script type="module" src="./songbook.mjs?v=14"></script>
 </head>
 <body>
 <main class="shell">
@@ -45,6 +45,10 @@
     <div id="other-keys" role="group" aria-label="Other set keys" hidden></div>
     <button type="button" class="edit-toggle" id="edit-song" aria-expanded="false" aria-controls="editor-panel" disabled>Edit</button>
   </section>
+  <div id="local-chart" class="local-chart" hidden>
+    <span>Local chart · Shared links open the public version.</span>
+    <button id="view-public" type="button">View public chart</button>
+  </div>
   <section class="editor-panel" id="editor-panel" aria-label="Edit song" hidden>
     <label for="source-key">Source key</label>
     <select id="source-key"><option value="">Unknown / lyrics only</option></select>
@@ -52,7 +56,9 @@
     <p class="editor-hint" id="editor-hint">Put chords in brackets, e.g. [Dm]. Preview follows the selected key.</p>
     <textarea id="chart-editor" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-hint" maxlength="32000"></textarea>
     <div class="editor-actions">
+      <button type="button" id="align-chart" hidden>Align chords</button>
       <button type="button" id="preview-chart">Preview</button>
+      <button type="button" id="use-local" hidden>Use on this device</button>
       <button type="button" class="save-chart" id="save-chart">Save</button>
       <button type="button" id="cancel-edit">Close</button>
     </div>
@@ -70,9 +76,9 @@
     <aside id="lyrics-panel" aria-label="Full lyrics" hidden>
       <div class="lyrics-tools" id="lyrics-tools">
         <a id="lyrics-link" target="_blank" rel="noopener noreferrer"></a>
-        <button type="button" id="show-lyrics" aria-expanded="true" aria-controls="lyrics-frame">Hide lyrics</button>
+        <button type="button" id="show-lyrics" aria-expanded="false" aria-controls="lyrics-frame">Full lyrics</button>
       </div>
-      <iframe id="lyrics-frame" title="Full lyrics at source" sandbox="" referrerpolicy="no-referrer"></iframe>
+      <iframe id="lyrics-frame" title="Full lyrics at source" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
     </aside>
   </div>
   <div class="resources"><a id="kithara" target="_blank" rel="noopener noreferrer" hidden>Kithara.to ↗</a><a id="youtube" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button type="button" class="copy-button" id="copy-link" disabled>Copy link</button></div>

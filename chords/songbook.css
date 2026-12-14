@@ -100,8 +100,12 @@ noscript { display:block; margin-bottom:24px; }
 .rembetika .key-stepper select { width:68px; }
 #other-keys { display:flex; gap:5px; }
 #other-keys button { font-size:.8rem; padding:6px 9px; }
-.rembetika .verse { margin-bottom:20px; }
+.rembetika .verse { margin-bottom:24px; }
 .rembetika .verse:last-child { margin-bottom:0; }
+.rembetika .song-line:not(.progression) .chord { padding-inline-end:.1em; }
+.rembetika .word { align-items:flex-end; }
+.local-chart { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:0 0 20px; color:var(--muted); font-size:.8rem; }
+.rembetika #chart-editor { tab-size:8; }
 .rembetika .controls { margin-bottom:20px; }
 .rembetika .collection { padding-bottom:10px; margin-bottom:12px; }
 .rembetika .song-navigation,.rembetika .song-heading { margin-bottom:14px; }
@@ -110,13 +114,8 @@ noscript { display:block; margin-bottom:24px; }
 .lyrics-tools a:hover { color:var(--foreground); text-decoration:underline; }
 .lyrics-tools button { padding:5px 10px; }
 #lyrics-frame { display:block; border:1px solid var(--border); border-radius:8px; width:100%; height:clamp(410px,72vh,820px); }
-#lyrics-panel { margin-top:20px; }
-@media(min-width:800px) {
-  .shell.rembetika { max-width:1200px; padding-top:24px; }
-  .rembetika .sheet { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); gap:28px; }
-  #lyrics-panel { margin:0; }
-  .rembetika .score { align-self:start; position:sticky; top:20px; }
-}
+#lyrics-panel { margin-top:24px; padding-top:14px; border-top:1px solid var(--border); }
+.rembetika .resources { margin-top:14px; }
 @media(max-width:799px) {
   .rembetika .verse { margin-bottom:12px; }
   .rembetika .progression { margin-bottom:3px; }
@@ -143,7 +142,5 @@ noscript { display:block; margin-bottom:24px; }
   #lyrics-frame { width:calc(100% + 24px); margin-left:-12px; }
 }
 @media print {
-  .collections,#lyrics-panel { display:none; }
-  .rembetika .sheet { display:block; }
-  .rembetika .score { position:static; }
+  .collections,#lyrics-panel,.local-chart { display:none; }
 }
