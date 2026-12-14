@@ -97,26 +97,53 @@ noscript { display:block; margin-bottom:24px; }
 .plain-line .chord { display:none; }
 .progression { gap:4px 1em; margin-bottom:6px; align-items:baseline; }
 .progression .chord { font-size:.92em; padding:0; }
-.lyrics-tools { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:-12px 0 24px; font-size:.875rem; }
+.rembetika .key-stepper select { width:68px; }
+#other-keys { display:flex; gap:5px; }
+#other-keys button { font-size:.8rem; padding:6px 9px; }
+.rembetika .verse { margin-bottom:20px; }
+.rembetika .verse:last-child { margin-bottom:0; }
+.rembetika .controls { margin-bottom:20px; }
+.rembetika .collection { padding-bottom:10px; margin-bottom:12px; }
+.rembetika .song-navigation,.rembetika .song-heading { margin-bottom:14px; }
+.lyrics-tools { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 8px; align-items:center; margin-bottom:8px; font-size:.875rem; }
 .lyrics-tools a { display:flex; align-items:center; min-height:36px; color:var(--muted); }
 .lyrics-tools a:hover { color:var(--foreground); text-decoration:underline; }
-.lyrics-tools button[aria-expanded=true] { background:#f5f5f5; border-color:#aaa; }
-.lyrics-tools { scroll-margin-top:12px; }
-.reading .verse { margin-bottom:20px; }
-.reading .verse:last-child { margin-bottom:0; }
-#lyrics-frame { display:block; border:1px solid var(--border); border-radius:8px; width:100%; height:65vh; margin-top:24px; }
-@media(min-width:920px) {
-  .shell.reading { max-width:1200px; }
-  .reading .sheet { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); gap:28px; }
-  .reading #lyrics-frame { margin:0; }
+.lyrics-tools button { padding:5px 10px; }
+#lyrics-frame { display:block; border:1px solid var(--border); border-radius:8px; width:100%; height:clamp(410px,72vh,820px); }
+#lyrics-panel { margin-top:20px; }
+@media(min-width:800px) {
+  .shell.rembetika { max-width:1200px; padding-top:24px; }
+  .rembetika .sheet { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); gap:28px; }
+  #lyrics-panel { margin:0; }
+  .rembetika .score { align-self:start; position:sticky; top:20px; }
+}
+@media(max-width:799px) {
+  .rembetika .verse { margin-bottom:12px; }
+  .rembetika .progression { margin-bottom:3px; }
+  .rembetika .score h2 { margin-bottom:4px; }
+  .shell.rembetika { padding-top:12px; }
+  .rembetika .collections { margin-bottom:4px; }
+  .rembetika .collection { padding-bottom:4px; margin-bottom:8px; }
+  .rembetika .controls { gap:6px; margin-bottom:12px; }
+  .rembetika .song-heading,.rembetika .song-navigation { margin-bottom:10px; }
+  #lyrics-panel { margin-top:14px; }
 }
 @media(max-width:420px) {
   .collections { gap:18px; }
   .collections a { font-size:.875rem; gap:6px; }
   .progression { column-gap:.8em; }
-  .lyrics-tools { gap:6px 12px; font-size:.81rem; }
+  .lyrics-tools { font-size:.81rem; }
+  .rembetika .key-controls { gap:6px; }
+  .rembetika .edit-toggle { padding-inline:8px; }
+  .rembetika .controls .reset { padding-inline:4px; }
+  .rembetika .controls:has(#other-keys:not([hidden])) .control-label { display:none; }
+  .rembetika .controls:has(#other-keys:not([hidden])) .key-stepper select { width:56px; padding-left:3px; }
+  #other-keys button { padding-inline:7px; }
+  #lyrics-frame[src*="greekstixoi.gr/"] { zoom:.84; }
+  #lyrics-frame { width:calc(100% + 24px); margin-left:-12px; }
 }
 @media print {
-  .collections,.lyrics-tools,#lyrics-frame { display:none; }
-  .reading .sheet { display:block; }
+  .collections,#lyrics-panel { display:none; }
+  .rembetika .sheet { display:block; }
+  .rembetika .score { position:static; }
 }

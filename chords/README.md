@@ -29,7 +29,9 @@ Song links use `?song=song-02` through the catalogue, with Rachoula keeping `?so
 
 ## Ρεμπέτικα
 
-[Open the first chart](https://vkonton.github.io/chords/?song=rembetika-01). The editable files contain short vocal cues and simplified chord progressions. **Show lyrics** opens the credited external site in a sandboxed frame on demand. The source link opens the original separately. The key controls affect the local chart only.
+[Open the first chart](https://vkonton.github.io/chords/?song=rembetika-01). The editable files contain short vocal cues and simplified chord progressions. Full lyrics open alongside each chart in a sandboxed frame from Rebet.gr or Greekstixoi.gr. The source link opens the original separately.
+
+Opening a song from the list or with **Next** and **Previous** selects its set key, even after a previous transposition. An explicit `&key=` in a shared link still takes priority. The reset button restores the set key. Τι σου ’κανα και πίνεις opens in B minor and also has shortcuts for A minor and D minor. The traditional collection keeps its previous per-song preferences.
 
 Each entry links to Kithara.to. The first six Kithara charts were accessible for comparison. The other charts use the additional sources in **Sources & version notes**. The version of Το βουνό needs confirmation. Ατσιγγάνα and Εφουμέρναμ’ ένα βράδυ have provisional, automatically estimated changes.
 

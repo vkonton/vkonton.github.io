@@ -8,8 +8,8 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Chords · Songbook</title>
   <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="./songbook.css?v=11">
-  <script type="module" src="./songbook.mjs?v=12"></script>
+  <link rel="stylesheet" href="./songbook.css?v=12">
+  <script type="module" src="./songbook.mjs?v=13"></script>
 </head>
 <body>
 <main class="shell">
@@ -37,11 +37,12 @@
     <div class="key-controls" id="transpose-controls" hidden><label class="control-label" for="song-key">Key</label>
       <div class="key-stepper" role="group" aria-label="Transpose">
       <button type="button" id="key-down" class="step" aria-label="Down one semitone" disabled>−</button>
-      <select id="song-key" disabled><option value="D">D</option></select>
+      <select id="song-key" aria-label="Key" disabled><option value="D">D</option></select>
       <button type="button" id="key-up" class="step" aria-label="Up one semitone" disabled>+</button>
       </div>
     </div>
     <button type="button" class="reset" id="reset-key" aria-label="Reset source key" disabled hidden>↺ D</button>
+    <div id="other-keys" role="group" aria-label="Other set keys" hidden></div>
     <button type="button" class="edit-toggle" id="edit-song" aria-expanded="false" aria-controls="editor-panel" disabled>Edit</button>
   </section>
   <section class="editor-panel" id="editor-panel" aria-label="Edit song" hidden>
@@ -64,16 +65,17 @@
     <button type="button" class="reload-chart" id="reload-chart">Load latest version</button>
   </section>
   <noscript>Enable JavaScript to view and transpose the chords.</noscript>
-  <div class="lyrics-tools" id="lyrics-tools" hidden>
-    <button type="button" id="show-lyrics" aria-expanded="false" aria-controls="lyrics-frame">Show lyrics</button>
-    <a id="lyrics-link" target="_blank" rel="noopener noreferrer"></a>
-    <a id="kithara" target="_blank" rel="noopener noreferrer">Kithara.to ↗</a>
-  </div>
   <div class="sheet">
     <article lang="el" class="score" id="score" aria-label="Lyrics with chords"></article>
-    <iframe id="lyrics-frame" title="Full lyrics at source" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+    <aside id="lyrics-panel" aria-label="Full lyrics" hidden>
+      <div class="lyrics-tools" id="lyrics-tools">
+        <a id="lyrics-link" target="_blank" rel="noopener noreferrer"></a>
+        <button type="button" id="show-lyrics" aria-expanded="true" aria-controls="lyrics-frame">Hide lyrics</button>
+      </div>
+      <iframe id="lyrics-frame" title="Full lyrics at source" sandbox="" referrerpolicy="no-referrer"></iframe>
+    </aside>
   </div>
-  <div class="resources"><a id="youtube" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button type="button" class="copy-button" id="copy-link" disabled>Copy link</button></div>
+  <div class="resources"><a id="kithara" target="_blank" rel="noopener noreferrer" hidden>Kithara.to ↗</a><a id="youtube" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button type="button" class="copy-button" id="copy-link" disabled>Copy link</button></div>
   <p role="status" class="copy-status" id="copy-status"></p>
   <label class="manual-link" id="manual-link" hidden>Link with selected key<input id="share-url" readonly></label>
   <details class="research"><summary>Sources & version notes</summary><p id="version-note"></p><p id="chord-evidence"></p><ul id="song-sources"></ul><p id="traditional-report"><a href="./research/CHORD-AND-LYRIC-RESEARCH.md" target="_blank" rel="noopener noreferrer">Full research report ↗</a></p></details>

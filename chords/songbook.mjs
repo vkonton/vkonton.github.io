@@ -1,5 +1,5 @@
 import {KEYS,mod12,normalizeKey,parseLine,pitch,songUrl,transposeChord} from './music.mjs?v=8';
-import {collections,collectionFor,defaultSong,getSong,statusLabels} from './collections.mjs?v=1';
+import {collections,collectionFor,defaultSong,getSong,statusLabels,keyLabel,openingKey} from './collections.mjs?v=2';
 import {parseChart,normalizeChart,chartParts} from './chart.mjs?v=9';
 import {setupEditor} from './editor.mjs?v=9';
 
@@ -73,9 +73,11 @@ function updateKeyControls(){
   const enabled=Boolean(sourceKey&&hasChords);
   byId('transpose-controls').hidden=!enabled;byId('reset-key').hidden=!enabled;
   for(const id of ['song-key','key-down','key-up','reset-key'])byId(id).disabled=!enabled;
+  byId('other-keys').hidden=!enabled||!song.alternativeKeys;
   selector.value=currentKey||'';
-  byId('reset-key').textContent='↺ '+(sourceKey||'');
-  byId('reset-key').setAttribute('aria-label','Reset to '+(sourceKey||'source key'));
+  const resetLabel=keyLabel(song,openingKey(song,sourceKey));
+  byId('reset-key').textContent='↺ '+resetLabel;
+  byId('reset-key').setAttribute('aria-label','Reset to '+resetLabel);
 }
 function displayChart(text,verses=parseChart(text,{allowEmpty:true})){
   const previous=sourceKey;
@@ -95,7 +97,9 @@ function applyKey(value,{persist=true}={}){
   byId('copy-status').textContent='';byId('manual-link').hidden=true;
   renderScore();
   if(persist){
-    try{localStorage.setItem(STORAGE,next);}catch{/* A private window may disable storage. */}
+    if(!isRembetika){
+      try{localStorage.setItem(STORAGE,next);}catch{/* A private window may disable storage. */}
+    }
     history.replaceState(null,'',shareUrl());
   }
   return {song:song.id,key:next};
@@ -113,7 +117,10 @@ function renderCollection(){
     const link=document.createElement('a');link.href=songUrl(location.href,null,entry.id);
     const title=span('catalog-title',String(entry.number).padStart(2,'0')+'. '+entry.title);title.lang='el';
     link.append(title);
-    if(isRembetika)link.append(span('catalog-status',entry.composer));
+    if(isRembetika){
+      const keys=[entry.baseKey,...(entry.alternativeKeys||[])].map(key=>keyLabel(entry,key));
+      link.append(span('catalog-status',keys.join(' / ')+' · '+entry.composer));
+    }
     else if(entry.status!=='draft')link.append(span('catalog-status',statusLabels[entry.status]));
     if(entry.id===song.id)link.setAttribute('aria-current','page');
     return link;
@@ -136,6 +143,7 @@ byId('collection-title').textContent='Songbook · '+songs.length+' songs';
 byId('song-filter').closest('label').hidden=isRembetika;
 byId('traditional-report').hidden=isRembetika;
 if(isRembetika){
+  document.querySelector('.shell').classList.add('rembetika');
   byId('song-search').placeholder='Title, performer, composer or rhythm';
   byId('editor-hint').textContent='Put chords in brackets, e.g. [Dm]. Start section headings with ## and a space. Preview follows the selected key.';
 }
@@ -167,23 +175,20 @@ byId('song-sources').replaceChildren(...song.sources.map(source=>{
 }));
 if(song.lyrics){
   const source=new URL(song.lyrics).hostname.replace(/^www\./,'');
-  byId('lyrics-tools').hidden=false;
+  byId('lyrics-panel').hidden=false;
   byId('lyrics-link').href=song.lyrics;
-  byId('lyrics-link').textContent=source+' ↗';
+  byId('lyrics-link').textContent='Lyrics · '+source+' ↗';
   byId('lyrics-link').setAttribute('aria-label','Open lyrics on '+source);
   byId('kithara').href=song.kithara;
+  byId('kithara').hidden=false;
   const toggle=byId('show-lyrics'),frame=byId('lyrics-frame');
   frame.title=song.title+' · '+source;
+  frame.src=song.lyrics;
   toggle.addEventListener('click',()=>{
     const open=frame.hidden;
-    if(open&&!frame.hasAttribute('src'))frame.src=song.lyrics;
     frame.hidden=!open;
     toggle.setAttribute('aria-expanded',String(open));
     toggle.textContent=open?'Hide lyrics':'Show lyrics';
-    document.querySelector('.shell').classList.toggle('reading',open);
-    if(open&&matchMedia('(max-width:919px)').matches){
-      byId('lyrics-tools').scrollIntoView({block:'start'});
-    }
   });
 }
 if(song.audio){
@@ -191,15 +196,21 @@ if(song.audio){
   byId('song-audio').setAttribute('aria-label','Recording · '+song.title);byId('audio-download').href=song.audio;
 }
 selector.replaceChildren(...KEYS.map(key=>{
-  const option=document.createElement('option');option.value=key;option.textContent=key;return option;
+  const option=document.createElement('option');option.value=key;option.textContent=keyLabel(song,key);return option;
 }));
+for(const key of song.alternativeKeys||[]){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=keyLabel(song,key);
+  button.addEventListener('click',()=>applyKey(key));
+  byId('other-keys').append(button);
+}
 byId('source-key').append(...KEYS.map(key=>{
   const option=document.createElement('option');option.value=key;option.textContent=key;return option;
 }));
 selector.addEventListener('change',()=>applyKey(selector.value));
 byId('key-down').addEventListener('click',()=>applyKey(KEYS[mod12(pitch(currentKey)-1)]));
 byId('key-up').addEventListener('click',()=>applyKey(KEYS[mod12(pitch(currentKey)+1)]));
-byId('reset-key').addEventListener('click',()=>applyKey(sourceKey));
+byId('reset-key').addEventListener('click',()=>applyKey(openingKey(song,sourceKey)));
 byId('copy-link').addEventListener('click',async()=>{
   const url=shareUrl();
   try{
@@ -211,12 +222,14 @@ byId('copy-link').addEventListener('click',async()=>{
 });
 byId('share-url').addEventListener('focus',event=>event.target.select());
 let saved=null;
-try{saved=localStorage.getItem(STORAGE)??localStorage.getItem('dimotika:key:'+song.id);}catch{/* Preferences are optional. */}
+if(!isRembetika){
+  try{saved=localStorage.getItem(STORAGE)??localStorage.getItem('dimotika:key:'+song.id);}catch{/* Preferences are optional. */}
+}
 try{
   const response=await fetch(song.chart,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw new Error('Chart unavailable');
   publishedText=normalizeChart(await response.text());displayChart(publishedText);renderCollection();
-  if(sourceKey&&hasChords)applyKey(normalizeKey(params.get('key'))??normalizeKey(saved)??sourceKey);
+  if(sourceKey&&hasChords)applyKey(openingKey(song,sourceKey,params.get('key'),saved));
   else history.replaceState(null,'',shareUrl());
   byId('copy-link').disabled=false;
   setupEditor({
@@ -232,7 +245,7 @@ try{
 addEventListener('popstate',()=>{
   const next=new URL(location.href).searchParams;
   if((getSong(next.get('song'))??defaultSong).id!==song.id){location.reload();return;}
-  if(sourceKey&&hasChords)applyKey(normalizeKey(next.get('key'))??sourceKey,{persist:false});
+  if(sourceKey&&hasChords)applyKey(openingKey(song,sourceKey,next.get('key')),{persist:false});
 });
 
 if(document.modelContext?.registerTool){

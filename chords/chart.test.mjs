@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeChart,parseChart,repositoryPath,readGithubChart,checkSave,chartParts,withChartKey} from './chart.mjs';
 import {songs} from './songs.mjs';
-import {collections,collectionFor,getSong,defaultSong} from './collections.mjs';
+import {collections,collectionFor,getSong,defaultSong,keyLabel,openingKey} from './collections.mjs';
 import {SONG_IDS} from './song-ids.mjs';
 import {readFile} from 'node:fs/promises';
 import {KEYS,parseLine,pitch,songUrl,transposeChord} from './music.mjs';
@@ -76,6 +76,31 @@ test('traditional charts remain readable as the owner adds lyrics and chords',as
     }
   }
   assert.ok(lyrics>=36);assert.ok(scored>=10);
+});
+test('ordinary rebetika links restore set keys, shared keys and traditional preferences still win',()=>{
+  const expected='Gm Dm Dm Gm D D Dm Bm Gm D Dm B C D Dm D D Em Dm Dm Am Am D Dm Dm Dm Dm A Dm Dm'.split(' ');
+  collections.rembetika.forEach((entry,index)=>{
+    const key=openingKey(entry,'F',null,'F#');
+    assert.equal(keyLabel(entry,key),expected[index]);
+    assert.equal(openingKey(entry,entry.baseKey,'Eb','G'),'Eb');
+    assert.equal(openingKey(entry,entry.baseKey,'bad','F#'),key);
+    const source=new URL(entry.lyrics);
+    assert.ok(['www.rebet.gr','www.greekstixoi.gr'].includes(source.hostname));
+    assert.match(source.hash,/^#(?:lyrics|post-\d+)$/);
+  });
+  assert.equal(openingKey(defaultSong,'D',null,'F#'),'F#');
+  assert.equal(openingKey(defaultSong,'D','A','F#'),'A');
+  assert.equal(openingKey(defaultSong,'D'),'D');
+});
+test('the three listed minor keys preserve the verse progression',async()=>{
+  const song=getSong('rembetika-08');
+  const text=await readFile(new URL(song.chart,import.meta.url),'utf8');
+  const chords=parseChart(text).flat().flatMap(line=>Array.from(line.matchAll(/\[([^\]]+)\]/g),m=>m[1]));
+  const {baseKey}=chartParts(text);
+  const keys=[song.baseKey,...song.alternativeKeys];
+  assert.deepEqual(keys,['B','A','D']);
+  const verses=keys.map(key=>chords.slice(0,5).map(c=>transposeChord(c,pitch(key)-pitch(baseKey),key)).join(' '));
+  assert.deepEqual(verses,['Bm F#m Bm Em Bm','Am Em Am Dm Am','Dm Am Dm Gm Dm']);
 });
 test('each rembetika entry has a recording, lyrics, a Kithara chart and transposable chords',async()=>{
   const list=collections.rembetika;
